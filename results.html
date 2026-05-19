@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FlyDreamAir - Available Flights</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0a1628; --blue: #1a3a6b; --sky: #2563eb; --accent: #38bdf8;
+      --gold: #f59e0b; --white: #ffffff; --light: #f0f4ff; --gray: #64748b;
+      --border: #e2e8f0; --green: #10b981;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--light); color: var(--navy); min-height: 100vh; }
+    nav {
+      background: var(--navy); padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; position: sticky; top: 0; z-index: 100;
+    }
+    .logo { display: flex; align-items: center; gap: 0.5rem; color: var(--white); text-decoration: none; }
+    .logo-icon { width: 32px; height: 32px; background: var(--sky); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem; }
+    .nav-links a:hover { color: var(--white); }
+
+    .summary-bar {
+      background: var(--blue); color: var(--white);
+      padding: 1rem 2rem; display: flex; align-items: center; gap: 2rem;
+      font-size: 0.9rem;
+    }
+    .summary-bar span { opacity: 0.8; }
+    .summary-bar strong { opacity: 1; }
+
+    .container { max-width: 860px; margin: 2rem auto; padding: 0 2rem; }
+
+    .filter-row {
+      display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center;
+    }
+    .filter-label { font-size: 0.85rem; color: var(--gray); font-weight: 500; }
+    .filter-chip {
+      padding: 0.35rem 1rem; border-radius: 20px; border: 2px solid var(--border);
+      background: var(--white); font-size: 0.82rem; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; color: var(--navy); transition: all 0.2s;
+    }
+    .filter-chip.active { background: var(--sky); border-color: var(--sky); color: var(--white); }
+
+    .results-header {
+      font-size: 0.85rem; color: var(--gray); margin-bottom: 1rem;
+    }
+    .results-header strong { color: var(--navy); }
+
+    .flight-card {
+      background: var(--white); border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(10,22,40,0.07);
+      padding: 1.5rem; margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 1.5rem;
+      transition: box-shadow 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+    .flight-card:hover { box-shadow: 0 8px 32px rgba(37,99,235,0.15); transform: translateY(-2px); }
+
+    .airline-logo {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--sky), var(--blue));
+      display: flex; align-items: center; justify-content: center;
+      color: var(--white); font-size: 1.2rem; flex-shrink: 0;
+    }
+    .flight-times { flex: 1; }
+    .time-row { display: flex; align-items: center; gap: 1rem; }
+    .time { font-size: 1.4rem; font-weight: 600; }
+    .arrow { color: var(--gray); font-size: 1.2rem; }
+    .route { font-size: 0.8rem; color: var(--gray); margin-top: 0.2rem; }
+    .duration { text-align: center; }
+    .duration-time { font-size: 0.9rem; font-weight: 500; }
+    .duration-label { font-size: 0.75rem; color: var(--gray); }
+    .flight-meta { text-align: right; }
+    .flight-number { font-size: 0.8rem; color: var(--gray); margin-bottom: 0.3rem; }
+    .seats-left { font-size: 0.78rem; color: var(--gold); font-weight: 500; }
+    .price-section { text-align: right; min-width: 120px; }
+    .price { font-size: 1.6rem; font-weight: 600; color: var(--sky); }
+    .price-label { font-size: 0.75rem; color: var(--gray); }
+    .select-btn {
+      margin-top: 0.5rem; padding: 0.5rem 1.2rem;
+      background: var(--sky); color: var(--white);
+      border: none; border-radius: 8px; font-size: 0.85rem;
+      font-weight: 600; font-family: 'DM Sans', sans-serif;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .select-btn:hover { background: #1d4ed8; }
+    .badge {
+      display: inline-block; padding: 0.2rem 0.6rem;
+      background: #dcfce7; color: #166534;
+      border-radius: 6px; font-size: 0.72rem; font-weight: 600;
+      margin-top: 0.3rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">✈</div>
+    <span class="logo-text">FlyDreamAir</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Search</a></li>
+    <li><a href="results.html">Flights</a></li>
+    <li><a href="booking.html">Booking</a></li>
+    <li><a href="confirmation.html">My Trips</a></li>
+  </ul>
+</nav>
+
+<div class="summary-bar">
+  <span>✈ <strong>Sydney (SYD)</strong> to <strong>Melbourne (MEL)</strong></span>
+  <span>📅 <strong>24 May 2026</strong></span>
+  <span>👤 <strong>1 Passenger</strong> · Economy</span>
+  <span><a href="index.html" style="color:#38bdf8; text-decoration:none;">Edit Search</a></span>
+</div>
+
+<div class="container">
+  <div class="filter-row">
+    <span class="filter-label">Sort by:</span>
+    <button class="filter-chip active">Cheapest</button>
+    <button class="filter-chip">Earliest</button>
+    <button class="filter-chip">Duration</button>
+  </div>
+
+  <p class="results-header">Showing <strong>4 flights</strong> for Sun 24 May 2026</p>
+
+  <div class="flight-card" onclick="window.location.href='booking.html'">
+    <div class="airline-logo">✈</div>
+    <div class="flight-times">
+      <div class="time-row">
+        <span class="time">07:15</span>
+        <span class="arrow">→</span>
+        <span class="time">08:50</span>
+      </div>
+      <div class="route">SYD → MEL · 1h 35m · Direct · Airbus A320</div>
+    </div>
+    <div class="price-section">
+      <div class="price">$210</div>
+      <div class="price-label">per person</div>
+      <div class="badge">Best Value</div>
+      <br/>
+      <button class="select-btn">Select</button>
+    </div>
+  </div>
+
+  <div class="flight-card" onclick="window.location.href='booking.html'">
+    <div class="airline-logo">✈</div>
+    <div class="flight-times">
+      <div class="time-row">
+        <span class="time">10:30</span>
+        <span class="arrow">→</span>
+        <span class="time">12:05</span>
+      </div>
+      <div class="route">SYD → MEL · 1h 35m · Direct · Boeing 737</div>
+    </div>
+    <div class="price-section">
+      <div class="price">$245</div>
+      <div class="price-label">per person</div>
+      <br/>
+      <button class="select-btn">Select</button>
+    </div>
+  </div>
+
+  <div class="flight-card" onclick="window.location.href='booking.html'">
+    <div class="airline-logo">✈</div>
+    <div class="flight-times">
+      <div class="time-row">
+        <span class="time">14:45</span>
+        <span class="arrow">→</span>
+        <span class="time">16:20</span>
+      </div>
+      <div class="route">SYD → MEL · 1h 35m · Direct · Boeing 737</div>
+    </div>
+    <div class="price-section">
+      <div class="price">$280</div>
+      <div class="price-label">per person</div>
+      <br/>
+      <button class="select-btn">Select</button>
+    </div>
+  </div>
+
+  <div class="flight-card" onclick="window.location.href='booking.html'">
+    <div class="airline-logo">✈</div>
+    <div class="flight-times">
+      <div class="time-row">
+        <span class="time">18:10</span>
+        <span class="arrow">→</span>
+        <span class="time">19:45</span>
+      </div>
+      <div class="route">SYD → MEL · 1h 35m · Direct · Airbus A320</div>
+    </div>
+    <div class="price-section">
+      <div class="price">$330</div>
+      <div class="price-label">per person</div>
+      <br/>
+      <button class="select-btn">Select</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

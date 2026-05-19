@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FlyDreamAir - Select Seat & Book</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0a1628; --blue: #1a3a6b; --sky: #2563eb;
+      --white: #ffffff; --light: #f0f4ff; --gray: #64748b;
+      --border: #e2e8f0; --green: #10b981; --red: #ef4444;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--light); color: var(--navy); min-height: 100vh; }
+    nav {
+      background: var(--navy); padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; position: sticky; top: 0; z-index: 100;
+    }
+    .logo { display: flex; align-items: center; gap: 0.5rem; color: var(--white); text-decoration: none; }
+    .logo-icon { width: 32px; height: 32px; background: var(--sky); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem; }
+
+    .steps {
+      background: var(--white); border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem; display: flex; justify-content: center; gap: 0;
+    }
+    .step {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.85rem; color: var(--gray); padding: 0 1.5rem;
+    }
+    .step.active { color: var(--sky); font-weight: 600; }
+    .step.done { color: var(--green); }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--border); display: flex; align-items: center;
+      justify-content: center; font-size: 0.75rem; font-weight: 600;
+    }
+    .step.active .step-num { background: var(--sky); color: var(--white); }
+    .step.done .step-num { background: var(--green); color: var(--white); }
+    .step-arrow { color: var(--border); margin: 0 0.5rem; }
+
+    .container { max-width: 1000px; margin: 2rem auto; padding: 0 2rem; display: grid; grid-template-columns: 1fr 320px; gap: 2rem; }
+
+    .panel { background: var(--white); border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 16px rgba(10,22,40,0.07); }
+    .panel h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .panel p.sub { font-size: 0.82rem; color: var(--gray); margin-bottom: 1.5rem; }
+
+    /* SEAT MAP */
+    .seat-legend { display: flex; gap: 1.5rem; margin-bottom: 1.2rem; }
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--gray); }
+    .legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+    .dot-available { background: #dbeafe; border: 2px solid #93c5fd; }
+    .dot-taken { background: var(--border); }
+    .dot-selected { background: var(--sky); }
+
+    .plane-body {
+      background: #f8faff; border-radius: 12px; padding: 1rem;
+      border: 1px solid var(--border);
+    }
+    .seat-row { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; }
+    .row-label { width: 20px; font-size: 0.72rem; color: var(--gray); text-align: center; }
+    .col-labels { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; padding-left: 28px; }
+    .col-label { width: 30px; text-align: center; font-size: 0.72rem; color: var(--gray); font-weight: 600; }
+    .aisle { width: 16px; }
+    .seat {
+      width: 30px; height: 30px; border-radius: 6px; border: 2px solid #93c5fd;
+      background: #dbeafe; cursor: pointer; transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center; font-size: 0.65rem;
+    }
+    .seat:hover { background: #bfdbfe; transform: scale(1.1); }
+    .seat.taken { background: var(--border); border-color: #cbd5e1; cursor: not-allowed; color: #94a3b8; }
+    .seat.taken:hover { transform: none; }
+    .seat.selected { background: var(--sky); border-color: #1d4ed8; color: var(--white); }
+
+    /* BOOKING FORM */
+    .form-section { margin-bottom: 1.5rem; }
+    .form-section h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    .form-group { margin-bottom: 0.8rem; }
+    .form-group label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--gray); margin-bottom: 0.3rem; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 0.65rem 0.9rem; border: 2px solid var(--border);
+      border-radius: 8px; font-size: 0.9rem; font-family: 'DM Sans', sans-serif;
+      color: var(--navy); background: var(--light); outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--sky); background: var(--white); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+    /* SIDEBAR */
+    .sidebar { display: flex; flex-direction: column; gap: 1rem; }
+    .booking-summary { background: var(--navy); color: var(--white); border-radius: 16px; padding: 1.5rem; }
+    .booking-summary h3 { font-size: 1rem; margin-bottom: 1rem; opacity: 0.9; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .summary-row span:first-child { opacity: 0.7; }
+    .summary-divider { border: none; border-top: 1px solid rgba(255,255,255,0.15); margin: 0.8rem 0; }
+    .summary-total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 600; }
+    .confirm-btn {
+      width: 100%; padding: 0.9rem; background: var(--sky); color: var(--white);
+      border: none; border-radius: 10px; font-size: 1rem; font-weight: 600;
+      font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background 0.2s;
+      margin-top: 1rem;
+    }
+    .confirm-btn:hover { background: #1d4ed8; }
+    .secure-note { text-align: center; font-size: 0.75rem; opacity: 0.6; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">✈</div>
+    <span class="logo-text">FlyDreamAir</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Search</a></li>
+    <li><a href="results.html">Flights</a></li>
+    <li><a href="booking.html">Booking</a></li>
+    <li><a href="confirmation.html">My Trips</a></li>
+  </ul>
+</nav>
+
+<div class="steps">
+  <div class="step done"><div class="step-num">✓</div> Search</div>
+  <span class="step-arrow">›</span>
+  <div class="step done"><div class="step-num">✓</div> Select Flight</div>
+  <span class="step-arrow">›</span>
+  <div class="step active"><div class="step-num">3</div> Seat &amp; Details</div>
+  <span class="step-arrow">›</span>
+  <div class="step"><div class="step-num">4</div> Confirmation</div>
+</div>
+
+<div class="container">
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+    <!-- SEAT MAP -->
+    <div class="panel">
+      <h2>Select Your Seat</h2>
+      <p class="sub">Flight FDA101 · Sydney to Melbourne · 24 May 2026 · 07:15</p>
+      <div class="seat-legend">
+        <div class="legend-item"><div class="legend-dot dot-available"></div> Available</div>
+        <div class="legend-item"><div class="legend-dot dot-taken"></div> Taken</div>
+        <div class="legend-item"><div class="legend-dot dot-selected"></div> Selected</div>
+      </div>
+      <div class="plane-body">
+        <div class="col-labels">
+          <div class="col-label">A</div><div class="col-label">B</div><div class="col-label">C</div>
+          <div class="aisle"></div>
+          <div class="col-label">D</div><div class="col-label">E</div><div class="col-label">F</div>
+        </div>
+        <div id="seatMap"></div>
+      </div>
+    </div>
+
+    <!-- PASSENGER DETAILS -->
+    <div class="panel">
+      <h2>Passenger Details</h2>
+      <p class="sub">Please enter your details as they appear on your ID.</p>
+      <div class="form-section">
+        <h3>Personal Information</h3>
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" placeholder="John"/></div>
+          <div class="form-group"><label>Last Name</label><input type="text" placeholder="Smith"/></div>
+        </div>
+        <div class="form-group"><label>Email Address</label><input type="email" placeholder="john@email.com"/></div>
+        <div class="form-row">
+          <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+61 4XX XXX XXX"/></div>
+          <div class="form-group"><label>Passport / ID</label><input type="text" placeholder="PA1234567"/></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h3>Payment Details</h3>
+        <div class="form-group"><label>Name on Card</label><input type="text" placeholder="John Smith"/></div>
+        <div class="form-group"><label>Card Number</label><input type="text" placeholder="1234 5678 9012 3456"/></div>
+        <div class="form-row">
+          <div class="form-group"><label>Expiry Date</label><input type="text" placeholder="MM/YY"/></div>
+          <div class="form-group"><label>CVV</label><input type="text" placeholder="123"/></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="booking-summary">
+      <h3>Booking Summary</h3>
+      <div class="summary-row"><span>Route</span><span>SYD → MEL</span></div>
+      <div class="summary-row"><span>Date</span><span>24 May 2026</span></div>
+      <div class="summary-row"><span>Time</span><span>07:15 → 08:50</span></div>
+      <div class="summary-row"><span>Class</span><span>Economy</span></div>
+      <div class="summary-row"><span>Flight</span><span>FDA101</span></div>
+      <div class="summary-row"><span>Seat</span><span id="selectedSeat">Not selected</span></div>
+      <div class="summary-row"><span>Passengers</span><span>1</span></div>
+      <hr class="summary-divider"/>
+      <div class="summary-total"><span>Total</span><span>$210</span></div>
+      <button class="confirm-btn" onclick="window.location.href='confirmation.html'">Confirm Booking</button>
+      <p class="secure-note">🔒 Secured by 256-bit SSL encryption</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const takenSeats = ['1A','1C','2B','3F','4A','4D','5C','6E','7B','8F'];
+  const rows = 8;
+  const cols = ['A','B','C','D','E','F'];
+  let selectedSeat = null;
+
+  const map = document.getElementById('seatMap');
+  for (let r = 1; r <= rows; r++) {
+    const row = document.createElement('div');
+    row.className = 'seat-row';
+    const label = document.createElement('div');
+    label.className = 'row-label';
+    label.textContent = r;
+    row.appendChild(label);
+    cols.forEach((col, i) => {
+      if (i === 3) {
+        const aisle = document.createElement('div');
+        aisle.className = 'aisle';
+        row.appendChild(aisle);
+      }
+      const id = r + col;
+      const seat = document.createElement('div');
+      seat.className = 'seat' + (takenSeats.includes(id) ? ' taken' : '');
+      seat.dataset.id = id;
+      if (!takenSeats.includes(id)) {
+        seat.addEventListener('click', () => {
+          document.querySelectorAll('.seat.selected').forEach(s => s.classList.remove('selected'));
+          seat.classList.add('selected');
+          selectedSeat = id;
+          document.getElementById('selectedSeat').textContent = id;
+        });
+      } else {
+        seat.textContent = '✗';
+      }
+      row.appendChild(seat);
+    });
+    map.appendChild(row);
+  }
+</script>
+</body>
+</html>

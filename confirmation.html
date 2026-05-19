@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FlyDreamAir - Booking Confirmed</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0a1628; --blue: #1a3a6b; --sky: #2563eb;
+      --white: #ffffff; --light: #f0f4ff; --gray: #64748b;
+      --border: #e2e8f0; --green: #10b981;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--light); color: var(--navy); min-height: 100vh; }
+    nav {
+      background: var(--navy); padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .logo { display: flex; align-items: center; gap: 0.5rem; color: var(--white); text-decoration: none; }
+    .logo-icon { width: 32px; height: 32px; background: var(--sky); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem; }
+
+    .container { max-width: 680px; margin: 3rem auto; padding: 0 2rem; }
+
+    .success-banner {
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: var(--white); border-radius: 16px; padding: 2rem;
+      text-align: center; margin-bottom: 1.5rem;
+      box-shadow: 0 8px 32px rgba(16,185,129,0.25);
+    }
+    .success-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+    .success-banner h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .ref-code {
+      display: inline-block; background: rgba(255,255,255,0.15);
+      padding: 0.4rem 1.2rem; border-radius: 8px; font-size: 1rem;
+      font-weight: 600; letter-spacing: 2px; margin-top: 0.5rem;
+    }
+
+    .ticket {
+      background: var(--white); border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(10,22,40,0.08);
+      overflow: hidden; margin-bottom: 1.5rem;
+    }
+    .ticket-header {
+      background: var(--navy); color: var(--white);
+      padding: 1.2rem 1.5rem; display: flex; align-items: center; justify-content: space-between;
+    }
+    .ticket-header .airline { font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+    .ticket-header .flight-num { font-size: 0.85rem; opacity: 0.7; }
+    .ticket-body { padding: 1.5rem; }
+    .route-display {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--border);
+    }
+    .airport { text-align: center; }
+    .airport-code { font-size: 2.2rem; font-weight: 700; color: var(--navy); }
+    .airport-name { font-size: 0.78rem; color: var(--gray); margin-top: 0.2rem; }
+    .flight-line {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0 1rem;
+    }
+    .flight-line .plane { font-size: 1.5rem; }
+    .flight-line .line { width: 100%; height: 1px; background: var(--border); position: relative; }
+    .duration-badge {
+      background: var(--light); border: 1px solid var(--border);
+      border-radius: 20px; padding: 0.2rem 0.8rem; font-size: 0.78rem; color: var(--gray);
+    }
+    .details-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+    }
+    .detail-item label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--gray); font-weight: 600; display: block; margin-bottom: 0.2rem; }
+    .detail-item span { font-size: 0.95rem; font-weight: 500; }
+
+    .ticket-tear {
+      border-top: 2px dashed var(--border); padding: 1rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: #fafbff;
+    }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: #dcfce7; color: #166534; padding: 0.3rem 0.8rem;
+      border-radius: 20px; font-size: 0.82rem; font-weight: 600;
+    }
+    .total-display { font-size: 1.3rem; font-weight: 700; color: var(--sky); }
+
+    .actions { display: flex; gap: 1rem; }
+    .btn-primary {
+      flex: 1; padding: 0.85rem; background: var(--sky); color: var(--white);
+      border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600;
+      font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary {
+      flex: 1; padding: 0.85rem; background: var(--white); color: var(--navy);
+      border: 2px solid var(--border); border-radius: 10px; font-size: 0.95rem; font-weight: 600;
+      font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--sky); color: var(--sky); }
+
+    .manage-section {
+      background: var(--white); border-radius: 16px; padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(10,22,40,0.07); margin-top: 1.5rem;
+    }
+    .manage-section h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
+    .manage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .manage-card {
+      border: 2px solid var(--border); border-radius: 10px; padding: 1rem;
+      text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .manage-card:hover { border-color: var(--sky); background: #eff6ff; }
+    .manage-card .icon { font-size: 1.5rem; margin-bottom: 0.4rem; }
+    .manage-card p { font-size: 0.82rem; color: var(--gray); }
+    .manage-card h4 { font-size: 0.9rem; margin-bottom: 0.2rem; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">✈</div>
+    <span class="logo-text">FlyDreamAir</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Search</a></li>
+    <li><a href="results.html">Flights</a></li>
+    <li><a href="booking.html">Booking</a></li>
+    <li><a href="confirmation.html">My Trips</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+
+  <div class="success-banner">
+    <div class="success-icon">✅</div>
+    <h1>Booking Confirmed!</h1>
+    <p>Your itinerary has been sent to your email address.</p>
+    <div class="ref-code">FDA-KV7CZI</div>
+  </div>
+
+  <div class="ticket">
+    <div class="ticket-header">
+      <div>
+        <div class="airline">✈ FlyDreamAir</div>
+        <div class="flight-num">Flight FDA101 · Economy Class</div>
+      </div>
+      <div style="text-align:right; font-size:0.82rem; opacity:0.7;">24 May 2026</div>
+    </div>
+    <div class="ticket-body">
+      <div class="route-display">
+        <div class="airport">
+          <div class="airport-code">SYD</div>
+          <div style="font-size:1.3rem; font-weight:600; margin: 0.2rem 0;">07:15</div>
+          <div class="airport-name">Sydney Kingsford Smith</div>
+        </div>
+        <div class="flight-line">
+          <div class="plane">✈</div>
+          <div class="line"></div>
+          <div class="duration-badge">1h 35m · Direct</div>
+        </div>
+        <div class="airport">
+          <div class="airport-code">MEL</div>
+          <div style="font-size:1.3rem; font-weight:600; margin: 0.2rem 0;">08:50</div>
+          <div class="airport-name">Melbourne Tullamarine</div>
+        </div>
+      </div>
+      <div class="details-grid">
+        <div class="detail-item"><label>Passenger</label><span>John Smith</span></div>
+        <div class="detail-item"><label>Seat</label><span>4C · Economy</span></div>
+        <div class="detail-item"><label>Passport</label><span>PA1234567</span></div>
+        <div class="detail-item"><label>Booking Ref</label><span>FDA-KV7CZI</span></div>
+        <div class="detail-item"><label>Aircraft</label><span>Airbus A320</span></div>
+        <div class="detail-item"><label>Baggage</label><span>7kg carry-on</span></div>
+      </div>
+    </div>
+    <div class="ticket-tear">
+      <div class="status-badge">● Confirmed</div>
+      <div class="total-display">$210.00</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary">Download Itinerary</button>
+    <button class="btn-secondary" onclick="window.location.href='index.html'">Book Another Flight</button>
+  </div>
+
+  <div class="manage-section">
+    <h3>Manage Your Booking</h3>
+    <div class="manage-grid">
+      <div class="manage-card">
+        <div class="icon">💺</div>
+        <h4>Change Seat</h4>
+        <p>Update your seat selection</p>
+      </div>
+      <div class="manage-card">
+        <div class="icon">🍽</div>
+        <h4>Add In-Flight Services</h4>
+        <p>Meals, drinks and extras</p>
+      </div>
+      <div class="manage-card">
+        <div class="icon">📅</div>
+        <h4>Modify Booking</h4>
+        <p>Change your flight date or time</p>
+      </div>
+      <div class="manage-card">
+        <div class="icon">✖</div>
+        <h4>Cancel Booking</h4>
+        <p>Cancel and request a refund</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
